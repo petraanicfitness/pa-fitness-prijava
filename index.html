@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prijava za coaching | PA Fitness</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: {
+              50: '#FAF6F6',
+              100: '#F2E9EA',
+              200: '#E5D5D7',
+              500: '#C59B9F',
+              600: '#B08488',
+              700: '#8E6468',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #F2E9EA 0%, #FAF6F6 45%, #FFFFFF 100%);
+      min-height: 100vh;
+    }
+    .step-enter {
+      animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .btn-press {
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.98);
+    }
+    .option-selected {
+      background-color: #C59B9F !important;
+      border-color: #C59B9F !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 8px 20px -6px rgba(176, 132, 136, 0.5);
+    }
+    .option-selected .option-key {
+      background-color: rgba(255, 255, 255, 0.25) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen text-gray-800 antialiased">
+
+  <!-- Gornja traka napretka (Progress bar) -->
+  <div class="fixed top-0 left-0 w-full h-1.5 bg-blush-100 z-50">
+    <div id="progressBar" class="h-full bg-[#C59B9F] transition-all duration-500 ease-out" style="width: 0%;"></div>
+  </div>
+
+  <!-- Header s malim logom -->
+  <header class="w-full max-w-2xl mx-auto px-5 pt-6 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-[#C59B9F] flex items-center justify-center shadow-sm overflow-hidden">
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="PA Fitness logo">
+          <rect width="120" height="120" fill="#C59B9F"/>
+          <path d="M29 73V34H42.5C50.5 34 55 38.5 55 46C55 53.5 50.5 58 42.5 58H29" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M62 73L77.5 34L93 73" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <text x="61" y="90" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" letter-spacing="4">FITNESS</text>
+        </svg>
+      </div>
+      <span class="text-sm font-bold text-gray-800 tracking-tight">PA Fitness</span>
+    </div>
+    <span id="stepCounter" class="text-xs font-semibold text-blush-700 bg-blush-50 border border-blush-100 px-3 py-1 rounded-full hidden">
+      1 / 8
+    </span>
+  </header>
+
+  <!-- Glavni sadržaj (Typeform stil) -->
+  <main class="flex-1 flex items-center justify-center px-5 py-8">
+    <div id="formContainer" class="w-full max-w-xl">
+      <!-- Sadržaj koraka se dinamički ubacuje ovdje -->
+    </div>
+  </main>
+
+  <!-- Donja navigacija (Nazad / Dalje) -->
+  <footer id="navFooter" class="w-full max-w-2xl mx-auto px-5 pb-6 flex items-center justify-between hidden">
+    <button onclick="prevStep()" id="prevBtn"
+      class="btn-press flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-blush-200 text-blush-700 text-sm font-semibold hover:bg-blush-50 disabled:opacity-40 disabled:pointer-events-none">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      Nazad
+    </button>
+    <p class="text-[11px] text-gray-400 hidden sm:block">Pritisni <kbd class="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 text-gray-600 font-semibold">Enter ↵</kbd> za nastavak</p>
+    <button onclick="nextStep()" id="nextBtn"
+      class="btn-press flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#C59B9F] hover:bg-[#B08488] text-white text-sm font-semibold shadow-sm">
+      Dalje
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </footer>
+
+  <!-- Toast obavijest -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+    Poruka
+  </div>
+
+  <script>
+    // Konfiguracija tvojih kontakt podataka
+    const WHATSAPP_NUMBER = "385993458719";
+    const EMAIL_ADDRESS = "petraanicfitness@gmail.com";
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mjyrayje";
+
+    // Pitanja u upitniku (lako ih možeš uređivati ili dodavati nova)
+    const steps = [
+      {
+        id: "welcome",
+        type: "welcome",
+        title: "Prijava za coaching",
+        subtitle: "Ispuni ovaj kratki upitnik (traje manje od 2 minute) kako bih te bolje upoznala i pripremila najbolji plan za tvoje ciljeve."
+      },
+      {
+        id: "ime",
+        type: "text",
+        required: true,
+        question: "Kako se zoveš?",
+        description: "Upiši svoje ime i prezime.",
+        placeholder: "Npr. Ana Kovačić"
+      },
+      {
+        id: "vrsta",
+        type: "choice",
+        required: true,
+        question: "Koji oblik suradnje te zanima?",
+        options: [
+          "Individualni treninzi 1-na-1 (Zadar)",
+          "Online coaching (plan treninga + prehrane)",
+          "Hibridni trening (uživo + online)",
+          "Nisam siguran/na, trebam savjet"
+        ]
+      },
+      {
+        id: "cilj",
+        type: "choice",
+        required: true,
+        question: "Koji je tvoj glavni cilj?",
+        options: [
+          "Mršavljenje i definicija",
+          "Izgradnja mišićne mase / snage",
+          "Povratak u formu i više energije",
+          "Zdravlje, mobilnost i bolja kondicija"
+        ]
+      },
+      {
+        id: "iskustvo",
+        type: "choice",
+        required: true,
+        question: "Kakvo je tvoje dosadašnje iskustvo s treningom?",
+        options: [
+          "Početnik/ca – tek krećem",
+          "Srednja razina – treniram povremeno",
+          "Napredna razina – treniram redovito"
+        ]
+      },
+      {
+        id: "ucestalost",
+        type: "choice",
+        required: true,
+        question: "Koliko puta tjedno možeš trenirati?",
+        options: [
+          "2 puta tjedno",
+          "3 puta tjedno",
+          "4 puta tjedno",
+          "5+ puta tjedno"
+        ]
+      },
+      {
+        id: "posvecenost",
+        type: "scale",
+        required: true,
+        question: "Koliko si voljan/na držati se plana (od 1 do 10)?",
+        description: "1 = teško mi je biti dosljedan/na, 10 = potpuno sam spreman/na i motiviran/na."
+      },
+      {
+        id: "kontakt",
+        type: "text",
+        required: true,
+        question: "Gdje ti se mogu javiti?",
+        description: "Upiši svoj broj mobitela (WhatsApp) ili Instagram profil.",
+        placeholder: "Npr. 099 123 4567 ili @tvoj_profil"
+      },
+      {
+        id: "napomena",
+        type: "textarea",
+        required: false,
+        question: "Imaš li ozljeda, ograničenja ili dodatnih pitanja?",
+        description: "Opcionalno — napiši sve što misliš da je važno da znam.",
+        placeholder: "Npr. bol u donjem dijelu leđa, radim u smjenama..."
+      },
+      {
+        id: "dodatno",
+        type: "textarea",
+        required: false,
+        question: "Imaš li mi još nešto reći što nije navedeno?",
+        description: "Opcionalno — podijeli bilo što drugo što bi htjela da znam prije početka.",
+        placeholder: "Slobodno napiši..."
+      },
+      {
+        id: "done",
+        type: "done",
+        title: "Hvala ti na prijavi!",
+        subtitle: "Tvoji odgovori su spremni. Odaberi kako mi želiš poslati prijavu kako bih ti se što prije javila."
+      }
+    ];
+
+    let currentStep = 0;
+    const answers = {};
+    const totalQuestions = steps.filter(s => s.type !== "welcome" && s.type !== "done").length;
+
+    /**
+     * Prikazuje trenutni korak upitnika.
+     */
+    function renderStep() {
+      const container = document.getElementById("formContainer");
+      const footer = document.getElementById("navFooter");
+      const counter = document.getElementById("stepCounter");
+      const progressBar = document.getElementById("progressBar");
+      const step = steps[currentStep];
+
+      // Ažuriraj traku napretka
+      if (step.type === "welcome") {
+        progressBar.style.width = "0%";
+        footer.classList.add("hidden");
+        counter.classList.add("hidden");
+      } else if (step.type === "done") {
+        progressBar.style.width = "100%";
+        footer.classList.add("hidden");
+        counter.classList.add("hidden");
+      } else {
+        const questionIndex = currentStep;
+        progressBar.style.width = `${Math.round((questionIndex / totalQuestions) * 100)}%`;
+        footer.classList.remove("hidden");
+        counter.classList.remove("hidden");
+        counter.textContent = `${questionIndex} / ${totalQuestions}`;
+        document.getElementById("prevBtn").disabled = currentStep === 1;
+        document.getElementById("nextBtn").innerHTML = currentStep === totalQuestions
+          ? `Završi <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+          : `Dalje <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>`;
+      }
+
+      // Generiraj HTML prema tipu koraka
+      let html = `<div class="step-enter">`;
+
+      if (step.type === "welcome") {
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-8 sm:p-10 text-center border border-blush-100 shadow-xl shadow-blush-200/40">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blush-50 border border-blush-100 text-xs font-semibold text-blush-700 mb-5">
+              Zadar (1-na-1) • Online coaching
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">${step.title}</h1>
+            <p class="mt-4 text-gray-500 text-base leading-relaxed max-w-md mx-auto">${step.subtitle}</p>
+            <button onclick="nextStep()" class="btn-press mt-8 w-full sm:w-auto px-10 py-4 rounded-2xl bg-[#C59B9F] hover:bg-[#B08488] text-white font-bold text-base shadow-lg shadow-blush-200/80">
+              Započni upitnik →
+            </button>
+            <p class="mt-4 text-xs text-gray-400">⏱ Traje otprilike 1-2 minute</p>
+          </div>
+        `;
+      } else if (step.type === "text") {
+        const val = answers[step.id] || "";
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-7 sm:p-9 border border-blush-100 shadow-xl shadow-blush-200/30">
+            <span class="text-xs font-bold text-blush-600 uppercase tracking-wider">Pitanje ${currentStep}</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-gray-900 leading-snug">${step.question} ${step.required ? '<span class="text-blush-500">*</span>' : ''}</h2>
+            ${step.description ? `<p class="mt-2 text-sm text-gray-500">${step.description}</p>` : ''}
+            <input type="text" id="textInput" value="${val.replace(/"/g, '&quot;')}" placeholder="${step.placeholder}"
+              class="mt-6 w-full px-4 py-3.5 text-lg bg-blush-50/50 border-b-2 border-blush-200 focus:border-[#C59B9F] focus:bg-white outline-none rounded-t-xl transition-colors"
+              oninput="answers['${step.id}'] = this.value">
+            <p id="errorMsg" class="mt-2 text-xs font-semibold text-rose-500 hidden">Molimo ispuni ovo polje za nastavak.</p>
+          </div>
+        `;
+      } else if (step.type === "textarea") {
+        const val = answers[step.id] || "";
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-7 sm:p-9 border border-blush-100 shadow-xl shadow-blush-200/30">
+            <span class="text-xs font-bold text-blush-600 uppercase tracking-wider">Pitanje ${currentStep}</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-gray-900 leading-snug">${step.question}</h2>
+            ${step.description ? `<p class="mt-2 text-sm text-gray-500">${step.description}</p>` : ''}
+            <textarea id="textInput" rows="4" placeholder="${step.placeholder}"
+              class="mt-6 w-full p-4 text-base bg-blush-50/50 border-2 border-blush-200 focus:border-[#C59B9F] focus:bg-white outline-none rounded-2xl transition-colors resize-none"
+              oninput="answers['${step.id}'] = this.value">${val}</textarea>
+          </div>
+        `;
+      } else if (step.type === "choice") {
+        const letters = ["A", "B", "C", "D", "E"];
+        const optionsHtml = step.options.map((opt, idx) => {
+          const isSelected = answers[step.id] === opt;
+          return `
+            <button type="button" onclick="selectOption('${step.id}', '${opt.replace(/'/g, "\\'")}')"
+              class="btn-press w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 text-left transition-all ${isSelected ? 'option-selected' : 'bg-white border-blush-100 hover:border-blush-300 hover:bg-blush-50 text-gray-800'}">
+              <span class="option-key w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 ${isSelected ? '' : 'bg-blush-50 border-blush-200 text-blush-700'}">
+                ${letters[idx]}
+              </span>
+              <span class="font-semibold text-sm sm:text-base">${opt}</span>
+            </button>
+          `;
+        }).join("");
+
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-7 sm:p-9 border border-blush-100 shadow-xl shadow-blush-200/30">
+            <span class="text-xs font-bold text-blush-600 uppercase tracking-wider">Pitanje ${currentStep}</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-gray-900 leading-snug">${step.question} <span class="text-blush-500">*</span></h2>
+            <div class="mt-6 space-y-3">
+              ${optionsHtml}
+            </div>
+            <p id="errorMsg" class="mt-3 text-xs font-semibold text-rose-500 hidden">Odaberi jednu od ponuđenih opcija.</p>
+          </div>
+        `;
+      } else if (step.type === "scale") {
+        const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        const scaleHtml = nums.map(n => {
+          const isSelected = answers[step.id] === String(n);
+          return `
+            <button type="button" onclick="selectOption('${step.id}', '${n}')"
+              class="btn-press h-12 rounded-xl border-2 text-sm sm:text-base font-bold flex items-center justify-center transition-all ${isSelected ? 'option-selected' : 'bg-white border-blush-100 hover:border-blush-300 hover:bg-blush-50 text-gray-800'}">
+              ${n}
+            </button>
+          `;
+        }).join("");
+
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-7 sm:p-9 border border-blush-100 shadow-xl shadow-blush-200/30">
+            <span class="text-xs font-bold text-blush-600 uppercase tracking-wider">Pitanje ${currentStep}</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-gray-900 leading-snug">${step.question} <span class="text-blush-500">*</span></h2>
+            ${step.description ? `<p class="mt-2 text-sm text-gray-500">${step.description}</p>` : ''}
+            <div class="mt-6 grid grid-cols-5 sm:grid-cols-10 gap-2">
+              ${scaleHtml}
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-[11px] font-medium text-gray-400">
+              <span>Nisam siguran/na</span>
+              <span>Potpuno spreman/na</span>
+            </div>
+            <p id="errorMsg" class="mt-3 text-xs font-semibold text-rose-500 hidden">Odaberi ocjenu od 1 do 10.</p>
+          </div>
+        `;
+      } else if (step.type === "done") {
+        const summaryText = buildSummaryText();
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summaryText)}`;
+
+        html += `
+          <div class="bg-white/95 backdrop-blur-md rounded-[2rem] p-7 sm:p-9 text-center border border-blush-100 shadow-xl shadow-blush-200/40">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-blush-50 border border-blush-100 text-[#C59B9F] flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${step.title}</h2>
+            <p id="emailStatus" class="mt-2 text-sm font-medium text-blush-700">Šaljem prijavu na mail...</p>
+
+            <!-- Sažetak odgovora -->
+            <div class="mt-6 p-4 rounded-2xl bg-blush-50 border border-blush-100 text-left text-xs text-gray-700 space-y-1.5 max-h-48 overflow-y-auto">
+              <div><span class="font-bold text-gray-900">Ime:</span> ${answers.ime || "-"}</div>
+              <div><span class="font-bold text-gray-900">Suradnja:</span> ${answers.vrsta || "-"}</div>
+              <div><span class="font-bold text-gray-900">Cilj:</span> ${answers.cilj || "-"}</div>
+              <div><span class="font-bold text-gray-900">Iskustvo:</span> ${answers.iskustvo || "-"}</div>
+              <div><span class="font-bold text-gray-900">Učestalost:</span> ${answers.ucestalost || "-"}</div>
+              <div><span class="font-bold text-gray-900">Posvećenost (1-10):</span> ${answers.posvecenost || "-"}/10</div>
+              <div><span class="font-bold text-gray-900">Kontakt:</span> ${answers.kontakt || "-"}</div>
+              ${answers.napomena ? `<div><span class="font-bold text-gray-900">Napomena:</span> ${answers.napomena}</div>` : ''}
+              ${answers.dodatno ? `<div><span class="font-bold text-gray-900">Dodatno:</span> ${answers.dodatno}</div>` : ''}
+            </div>
+
+            <!-- Dodatne opcije za brži kontakt -->
+            <div class="mt-6 space-y-3">
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                class="btn-press w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#C59B9F] hover:bg-[#B08488] text-white font-bold text-sm shadow-lg shadow-blush-200/80">
+                Pošalji i na WhatsApp (brži odgovor)
+              </a>
+              <button onclick="copySummary()"
+                class="btn-press w-full py-2.5 px-5 rounded-2xl bg-blush-50 hover:bg-blush-100 text-blush-700 border border-blush-200 font-semibold text-xs">
+                Kopiraj odgovore
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+
+      // Automatski pošalji prijavu na mail kada dođe do zadnjeg koraka
+      if (step.type === "done" && !window.emailAlreadySent) {
+        sendEmailAutomatically();
+      }
+
+      // Automatski fokusiraj tekstualno polje
+      const inputEl = document.getElementById("textInput");
+      if (inputEl && step.type === "text") {
+        setTimeout(() => inputEl.focus(), 100);
+      }
+    }
+
+    /**
+     * Automatski šalje odgovore na email putem Formspree servisa.
+     */
+    async function sendEmailAutomatically() {
+      window.emailAlreadySent = true;
+      const statusEl = document.getElementById("emailStatus");
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `Nova prijava za coaching - ${answers.ime || "PA Fitness"}`,
+            Ime: answers.ime || "-",
+            Suradnja: answers.vrsta || "-",
+            Cilj: answers.cilj || "-",
+            Iskustvo: answers.iskustvo || "-",
+            Ucestalost: answers.ucestalost || "-",
+            Posvecenost: `${answers.posvecenost || "-"}/10`,
+            Kontakt: answers.kontakt || "-",
+            Napomena: answers.napomena || "Nema",
+            Dodatno: answers.dodatno || "Nema"
+          })
+        });
+        if (res.ok) {
+          if (statusEl) statusEl.textContent = "Tvoja prijava je automatski poslana! Javit ću ti se uskoro.";
+          showToast("Prijava je poslana na mail!");
+        } else {
+          if (statusEl) statusEl.textContent = "Prijava je spremna. Pošalji je jednim klikom na WhatsApp ispod.";
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "Prijava je spremna. Pošalji je jednim klikom na WhatsApp ispod.";
+      }
+    }
+
+    /**
+     * Odabire opciju i automatski prelazi na sljedeće pitanje nakon kratke pauze.
+     */
+    function selectOption(stepId, value) {
+      answers[stepId] = value;
+      renderStep();
+      setTimeout(() => {
+        if (currentStep < steps.length - 1) {
+          currentStep++;
+          renderStep();
+        }
+      }, 280);
+    }
+
+    /**
+     * Provjerava unos i ide na sljedeći korak.
+     */
+    function nextStep() {
+      const step = steps[currentStep];
+      if (step.required) {
+        const val = (answers[step.id] || "").trim();
+        if (!val) {
+          const err = document.getElementById("errorMsg");
+          if (err) err.classList.remove("hidden");
+          return;
+        }
+      }
+      if (currentStep < steps.length - 1) {
+        currentStep++;
+        renderStep();
+      }
+    }
+
+    /**
+     * Vraća na prethodni korak.
+     */
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        renderStep();
+      }
+    }
+
+    /**
+     * Sastavlja lijepo formatiran tekst prijave za WhatsApp / Email.
+     */
+    function buildSummaryText() {
+      return [
+        "Pozdrav Petra! Nova prijava za coaching (PA Fitness):",
+        "",
+        `• Ime: ${answers.ime || "-"}`,
+        `• Suradnja: ${answers.vrsta || "-"}`,
+        `• Cilj: ${answers.cilj || "-"}`,
+        `• Iskustvo: ${answers.iskustvo || "-"}`,
+        `• Učestalost: ${answers.ucestalost || "-"}`,
+        `• Posvećenost (1-10): ${answers.posvecenost || "-"}/10`,
+        `• Kontakt: ${answers.kontakt || "-"}`,
+        answers.napomena ? `• Napomena: ${answers.napomena}` : "",
+        answers.dodatno ? `• Dodatno: ${answers.dodatno}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    /**
+     * Kopira tekst prijave u međuspremnik.
+     */
+    function copySummary() {
+      const text = buildSummaryText();
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Odgovori su kopirani!");
+      } catch (e) {
+        showToast("Nije moguće kopirati.");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    /**
+     * Prikazuje kratku toast obavijest.
+     */
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    // Navigacija tipkom Enter
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && steps[currentStep].type !== "textarea" && steps[currentStep].type !== "done") {
+        e.preventDefault();
+        nextStep();
+      }
+    });
+
+    // Inicijalizacija prvog koraka
+    renderStep();
+  </script>
+</body>
+</html>
