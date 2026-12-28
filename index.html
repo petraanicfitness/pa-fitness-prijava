@@ -370,18 +370,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${step.title}</h2>
             <p id="emailStatus" class="mt-2 text-sm font-medium text-blush-700">Šaljem prijavu na mail...</p>
 
-            <!-- Sažetak odgovora -->
-            <div class="mt-6 p-4 rounded-2xl bg-blush-50 border border-blush-100 text-left text-xs text-gray-700 space-y-1.5 max-h-48 overflow-y-auto">
-              <div><span class="font-bold text-gray-900">Ime:</span> ${answers.ime || "-"}</div>
-              <div><span class="font-bold text-gray-900">Suradnja:</span> ${answers.vrsta || "-"}</div>
-              <div><span class="font-bold text-gray-900">Cilj:</span> ${answers.cilj || "-"}</div>
-              <div><span class="font-bold text-gray-900">Iskustvo:</span> ${answers.iskustvo || "-"}</div>
-              <div><span class="font-bold text-gray-900">Učestalost:</span> ${answers.ucestalost || "-"}</div>
-              <div><span class="font-bold text-gray-900">Posvećenost (1-10):</span> ${answers.posvecenost || "-"}/10</div>
-              <div><span class="font-bold text-gray-900">Kontakt:</span> ${answers.kontakt || "-"}</div>
-              ${answers.napomena ? `<div><span class="font-bold text-gray-900">Napomena:</span> ${answers.napomena}</div>` : ''}
-              ${answers.dodatno ? `<div><span class="font-bold text-gray-900">Dodatno:</span> ${answers.dodatno}</div>` : ''}
-            </div>
+          
 
           </div>
         `;
